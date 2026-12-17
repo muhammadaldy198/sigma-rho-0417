@@ -76,13 +76,28 @@ def rho(n):
             return g
 
 
+def pminus1(n, bound=200000):
+    # Pollard p-1 stage 1 with C-speed modular pow: catches
+    # factors whose p-1 is bound-smooth before rho runs.
+    a = 2
+    for p in SMALL:
+        if p > bound:
+            break
+        q = p
+        while q * p <= bound:
+            q *= p
+        a = pow(a, q, n)
+    g = math.gcd(a - 1, n)
+    return g if 1 < g < n else None
+
+
 def factor(n, out):
     if n == 1:
         return
     if is_prime(n):
         out.append(n)
         return
-    d = rho(n)
+    d = pminus1(n) or rho(n)
     factor(d, out)
     factor(n // d, out)
 
