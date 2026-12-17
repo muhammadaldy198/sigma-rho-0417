@@ -6,7 +6,16 @@ import sys
 
 # Sigma from prime factorisation: small-prime trial division,
 # deterministic Miller-Rabin below 2^64, Brent Pollard rho.
-SMALL = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37]
+def _sieve(limit=10000):
+    bs = bytearray(b"\x01") * (limit + 1)
+    bs[0:2] = b"\x00\x00"
+    for i in range(2, int(limit ** 0.5) + 1):
+        if bs[i]:
+            bs[i * i::i] = b"\x00" * len(bs[i * i::i])
+    return [i for i, v in enumerate(bs) if v]
+
+
+SMALL = _sieve()
 BASES = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37]
 rng = random.Random(1234567)
 
@@ -14,7 +23,7 @@ rng = random.Random(1234567)
 def is_prime(n):
     if n < 2:
         return False
-    for p in SMALL:
+    for p in BASES:
         if n % p == 0:
             return n == p
     d = n - 1
