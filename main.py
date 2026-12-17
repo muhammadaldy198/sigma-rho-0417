@@ -50,7 +50,7 @@ def rho(n):
     while True:
         y = rng.randrange(n)
         c = rng.randrange(1, n)
-        m = 128
+        m = 512
         g = 1
         r = 1
         q = 1
